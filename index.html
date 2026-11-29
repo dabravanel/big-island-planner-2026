@@ -255,6 +255,85 @@ a{color:inherit;text-underline-offset:3px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* Shared-plan bridge for the public (Vercel) copy: stands in for Claude's db/user APIs using /api/db. */
+(function () {
+  if (window.claude) return;
+  var API = "/api/db", POLL = 4000;
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var rid = function (n) { var a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", s = ""; for (var i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+  var uid = ls.get("bi-uid"); if (!uid || !/^[A-Za-z0-9]{8,40}$/.test(uid)) { uid = "u" + rid(15); ls.set("bi-uid", uid); }
+  var data = null, last = "", subs = [], ready = null, timer = 0, pending = 0;
+
+  function snapCol(c) { var o = (data && data[c]) || {}; return { metadata: { fromCache: false }, docs: Object.keys(o).map(function (id) { return { id: id, exists: true, data: function () { return o[id]; } }; }) }; }
+  function snapDoc(c, id) { var v = data && data[c] ? data[c][id] : undefined; return { exists: v != null, data: function () { return v; } }; }
+  function emit(force) {
+    var s = JSON.stringify(data); if (!force && s === last) return; last = s;
+    subs.forEach(function (x) { try { x.cb(x.id == null ? snapCol(x.c) : snapDoc(x.c, x.id)); } catch (e) {} });
+  }
+  function pull() {
+    return fetch(API, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("db " + r.status); return r.json(); })
+      .then(function (d) { if (pending) return; data = d; emit(); });
+  }
+  function loop() { clearTimeout(timer); timer = setTimeout(function () { (document.hidden ? Promise.resolve() : pull()).catch(function () {}).then(loop); }, POLL); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pull().catch(function () {}); });
+  window.addEventListener("focus", function () { pull().catch(function () {}); });
+
+  function askName() {
+    var me = data && data.people && data.people[uid];
+    if (me && me.name) return Promise.resolve();
+    var n = (window.prompt("Your first name, so the group can see who voted and planned what:", ls.get("bi-name") || "") || "").trim().slice(0, 30);
+    if (!n) return Promise.resolve();
+    ls.set("bi-name", n);
+    return write("set", "people/" + uid, { name: n }, true);
+  }
+  function write(op, path, value, skipName) {
+    var parts = path.split("/"), c = parts[0], id = parts[1];
+    data = data || {}; data[c] = Object.assign({}, data[c] || {});
+    if (op === "delete") delete data[c][id]; else data[c][id] = value;
+    emit(true); pending++;
+    var send = function () {
+      var h = { "Content-Type": "application/json" }, code = ls.get("bi-code"); if (code) h["x-trip-code"] = code;
+      return fetch(API, { method: "POST", headers: h, body: JSON.stringify({ op: op, path: path, value: value }) });
+    };
+    return (skipName ? Promise.resolve() : askName()).then(send).then(function (r) {
+      if (r.status === 401) {
+        var c2 = (window.prompt("Enter the trip code to make changes (ask Daniel):") || "").trim();
+        if (!c2) { var e = new Error("view only"); e.code = "invalid_argument"; throw e; }
+        ls.set("bi-code", c2); return send();
+      }
+      return r;
+    }).then(function (r) {
+      if (r.status === 401) { ls.set("bi-code", ""); var e = new Error("view only"); e.code = "invalid_argument"; throw e; }
+      if (r.status === 507 || r.status === 413) { var f = new Error("full"); f.code = "quota_exceeded"; throw f; }
+      if (!r.ok) throw new Error("save " + r.status);
+    }).finally(function () { pending--; if (!pending) pull().catch(function () {}); });
+  }
+  function ref(c, id) {
+    id = id || rid(20);
+    return { id: id, set: function (v) { return write("set", c + "/" + id, JSON.parse(JSON.stringify(v))); }, delete: function () { return write("delete", c + "/" + id); },
+      onSnapshot: function (cb, err) { var s = { c: c, id: id, cb: cb, err: err }; subs.push(s); if (data) cb(snapDoc(c, id)); return function () { subs.splice(subs.indexOf(s), 1); }; } };
+  }
+  var db = {
+    collection: function (c) { return { doc: function (id) { return ref(c, id); },
+      onSnapshot: function (cb, err) { var s = { c: c, id: null, cb: cb, err: err }; subs.push(s); if (data) cb(snapCol(c)); return function () { subs.splice(subs.indexOf(s), 1); }; } }; },
+    doc: function (p) { var a = p.split("/"); return ref(a[0], a[1]); }
+  };
+  var user = {
+    id: function () { return Promise.resolve(uid); },
+    can: function () { return Promise.resolve(true); },
+    profiles: function (ids) { var o = {}; (ids || []).forEach(function (i) { var p = data && data.people && data.people[i]; if (p && p.name) o[i] = { name: p.name }; }); return Promise.resolve(o); }
+  };
+  ready = pull().then(function () { loop(); });
+  window.claude = {
+    use: function (name) {
+      if (name === "db") return ready.then(function () { return db; });
+      if (name === "user") return ready.then(function () { return user; });
+      return Promise.reject(new Error("unavailable"));
+    }
+  };
+})();
+</script>
+<script>
 {
 const CATS={"hike":{"n":"State parks","c":"#19a58a"},"trail":{"n":"AllTrails hikes","c":"#6fb82e"},"bike":{"n":"Biking","c":"#e0559b"},"beach":{"n":"Beaches","c":"#3aa0ff"},"food":{"n":"Food","c":"#f0a020"},"sight":{"n":"Sights","c":"#ff7a59"},"book":{"n":"Book ahead","c":"#e03e2d"},"event":{"n":"Events","c":"#9b7bf2"},"weather":{"n":"Weather","c":"#6cc7f5"},"plan":{"n":"Our plan","c":"#ffffff"}};
 const AREAS={"kona":{"n":"Kailua-Kona","d":"home base","s":"w"},"skona":{"n":"Keauhou & South Kona","d":"15–40 min","s":"w"},"nkona":{"n":"North Kona coast","d":"15–25 min","s":"w"},"kohala":{"n":"Kohala resorts","d":"35–45 min","s":"w"},"waimea":{"n":"Waimea & North Kohala","d":"1–1¼ h","s":"n"},"hamakua":{"n":"Hāmākua Coast","d":"1½–2 h","s":"n"},"hilo":{"n":"Hilo","d":"about 1½ h","s":"e"},"volcano":{"n":"Volcano & Puna","d":"about 2–2¼ h","s":"e"},"kau":{"n":"Kaʻū & South Point","d":"1¼–1¾ h","s":"s"},"maunakea":{"n":"Maunakea","d":"tour pickup","s":"m"}};
@@ -774,7 +853,7 @@ function drawPlanner(){
   h+=`<div class="ahead"><h2>Vote on suggestions</h2><span>${ideas.length}</span></div>`;
   if(!ideas.length)h+=`<p class="hint">Mark a place as Suggested and it shows up here for everyone to rate 1–5.</p>`;
   ideas.forEach(p=>{const s=st(p.id);h+=`<div class="dcard suggested"><div class="top"><button class="nm" data-id="${esc(p.id)}">${esc(p.n)}</button><span class="t">${s.day?dLabel(s.day).slice(4):"no day"}</span></div>${starsHTML(p.id)}</div>`});
-  if(!myId&&DB)h+=`<p class="hint">Voting needs you to be signed in to Claude with access to this plan.</p>`;
+  if(!myId&&DB)h+=`<p class="hint">Voting needs the shared plan to be connected.</p>`;
   listEl.innerHTML=h}
 
 /* ---------- sheet ---------- */
@@ -961,7 +1040,7 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem("bi-plan")||"{}
   const c=JSON.parse(localStorage.getItem("bi-custom")||"{}");custom={};for(const k in c){const v=cleanC(c[k]);if(v)custom[k]=v}
   const v=JSON.parse(localStorage.getItem("bi-votes")||"{}");votes={local:{}};for(const k in v)if(v[k]>=1&&v[k]<=5)votes.local[k]=v[k];myId="local"}catch(e){}}
 function saveLocal(){try{localStorage.setItem("bi-plan",JSON.stringify(plan));localStorage.setItem("bi-custom",JSON.stringify(custom));localStorage.setItem("bi-votes",JSON.stringify(votes.local||{}))}catch(e){}}
-function refused(e){if(e&&e.code==="invalid_argument"){readOnly=true;setStatus("View-only: ask Daniel for Contributor access to edit the plan.",true);all()}else if(e&&e.code==="quota_exceeded")toast("The shared plan is full; remove a few items.")}
+function refused(e){if(e&&e.code==="invalid_argument"){readOnly=true;setStatus("View-only: you need the trip code to make changes.",true);all()}else if(e&&e.code==="quota_exceeded")toast("The shared plan is full; remove a few items.")}
 function up(id,k,v){plan[id]=Object.assign({},st(id),{[k]:v});save(id);all()}
 const busy={},again={};
 async function save(id){
@@ -971,7 +1050,7 @@ async function save(id){
   busy[id]=0;if(again[id]){again[id]=0;save(id)}}
 let vBusy=false,vAgain=false;
 async function vote(id,v){
-  if(!myId){toast("Sign in to Claude to vote.");return}if(readOnly)return;
+  if(!myId){toast("Voting isn't available right now.");return}if(readOnly)return;
   const mine=Object.assign({},votes[myId]||{});if(mine[id]===v)delete mine[id];else mine[id]=v;votes[myId]=mine;all();
   if(!DB){saveLocal();return}
   if(vBusy){vAgain=true;return}vBusy=true;
@@ -996,7 +1075,7 @@ function cleanWX(o){try{if(!o||typeof o.at!=="number"||!Array.isArray(o.days))re
   for(const d of days){const sv=o.surf&&o.surf[d];if(sv&&typeof sv==="object"){const v={};for(const k of ["n","e","s","w"]){const p=sv[k];if(Array.isArray(p)&&+p[0]>=0&&+p[1]>=+p[0]&&+p[1]<80)v[k]=[Math.round(+p[0]),Math.round(+p[1])]}if(Object.keys(v).length)surf[d]=v}
     if(o.notes&&typeof o.notes[d]==="string")notes[d]=S(o.notes[d],240)}
   return {at:o.at,issued:S(o.issued,60),surfIssued:S(o.surfIssued,60),days,wx,surf,notes,outlook:S(o.outlook,700)}}catch(e){return null}}
-function local(){DB=null;loadLocal();setStatus("Public copy: your plans and votes save on this device only.");all()}
+function local(){DB=null;loadLocal();setStatus("Shared saving is not connected, so changes save on this device only.");all()}
 wxDay=wxDays()[0]||"";
 {const t=todayHST(),el=$("count"),d=Math.round((Date.parse("2026-12-04")-Date.parse(t))/864e5);el.textContent=d>0?d+" day"+(d>1?"s":"")+" to go":t<="2027-01-04"?"Day "+(1-d)+" of 32":"Trip complete";if(t>=DKEY[0]&&t<=DKEY[DKEY.length-1])pday=t}
 setLay(lay);loadLocal();all();
@@ -1011,7 +1090,7 @@ setTimeout(()=>{if(reduce||lay==="list"||!cam)return;const t=areaCam();cam={x:X(
     DB=db;plan={};custom={};votes={};myId=ua?await ua.id():null;
     if(ua){const w=await ua.can("data.write");if(w===false){readOnly=true}}
     const t=setTimeout(()=>setStatus("Can't reach the shared plan yet; changes will sync when it connects."),10000);
-    const live=()=>setStatus(readOnly?"View-only shared plan · ask Daniel for Contributor access to edit.":"Shared plan · changes sync live to everyone with access",true);
+    const live=()=>setStatus(readOnly?"View-only shared plan · you need the trip code to edit.":"Shared plan · everyone with this link sees the same plan",true);
     db.collection("plan").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(t);const n={};snap.docs.forEach(d=>{if(d.exists)n[d.id]=clean(d.data())});plan=n;live();all()},()=>{clearTimeout(t);local()});
     db.collection("custom").onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(d.exists){const v=cleanC(d.data());if(v)n[d.id]=v}});custom=n;all()},()=>{});
     db.collection("votes").onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!d.exists)return;const r=(d.data()||{}).r||{},m={};for(const k in r){const v=+r[k];if(v>=1&&v<=5)m[k]=v}n[d.id]=m});votes=n;all()},()=>{});
