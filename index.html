@@ -318,7 +318,8 @@ details.know li b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:
 .wrow small b{display:inline}
 @media(max-width:520px){.pick .mq{margin-left:0}}
 .page .ck input{flex:none}.pill{white-space:nowrap;flex:none}
-.item .r{white-space:normal;max-width:40%;overflow-wrap:anywhere}
+.item{grid-template-columns:30px minmax(0,1fr) fit-content(40%)!important}.item .r{white-space:normal}
+.page .ahead>span{white-space:normal;text-align:right;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1334,14 +1335,14 @@ function drawPlan(){
   let h="";
   if(addQ){const res=findBy(addQ).slice(0,8);h+=`<div class="ahead"><h2>Add a pick</h2><span>${res.length?"who would you do it with?":"nothing matches"}</span></div>`+res.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · "+esc(AREAS[p.a].n),"")}${mq(p.id,true)}</div>`).join("");$("pl-body").innerHTML=h;return}
   if(wt.length&&(!f||f===myId))h+=`<div class="ahead"><h2>Waiting on you</h2><span>${wt.length}</span></div>`+wt.map(id=>{const p=byId(id),es=B[id].filter(e=>e.u!==myId&&(e.m==="all"||e.m==="pair"));return `<div class="pick">${prow(p,es.map(e=>esc(nm(e.u))+(e.m==="all"?" wants everyone":e.p===myId?" wants to go with you":" wants one more")).join(" · "),"")}${mq(id,true)}</div>`}).join("");
-  if(Object.keys(mine).length<6&&!readOnly&&(!f||f===myId)){const top=P.filter(p=>p.m&&p.c!=="event"&&!mine[p.id]&&!wt.includes(p.id)).sort((a,b)=>b.m-a.m).slice(0,5);h+=`<div class="ahead"><h2>Start with the favourites</h2><span>named by the most guides</span></div>`+top.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · in "+p.m+" guides","")}${mq(p.id,true)}</div>`).join("")}
+  if(Object.keys(mine).length<6&&!readOnly&&(!f||f===myId)){const top=P.filter(p=>p.m&&p.c!=="event"&&!mine[p.id]&&!wt.includes(p.id)).sort((a,b)=>b.m-a.m).slice(0,5);h+=`<div class="ahead"><h2>Start here</h2><span>the places most guides name</span></div>`+top.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · in "+p.m+" guides","")}${mq(p.id,true)}</div>`).join("")}
   if(ids.length>1)h+=`<div class="pchips" role="group" aria-label="Show picks for">${[["all","Everyone"]].concat(ids.map(u=>[u,u===myId?(nm(u)==="You"?"You":nm(u)+" (you)"):nm(u)])).map(([u,n])=>`<button class="pchip" data-who="${esc(u)}" aria-pressed="${(f||"all")===u}">${esc(n)}</button>`).join("")}</div>`;
   h+=`<div class="ahead"><h2><i class="md" style="background:${MODES.all[1]}"></i>Together</h2><span>${tog.length?"most people first":""}</span></div>`;
   h+=tog.length?tog.map(id=>{const p=byId(id),es=inv(id,"all"),n=es.length,me=mine[id]&&mine[id].m==="all";
     return prow(p,`<span class="avs">${es.map(e=>av(e.u)).join("")}</span>${n>=N?`<b class="ok">All ${N} in</b>`:n+" of "+N+" in"} · ${esc(schedLine(p))}`,me||readOnly?"":`<button class="btn sm" data-in="${esc(id)}">I'm in</button>`)}).join(""):`<p class="hint">No group ideas yet. Search above, or open any place on the map and choose With everyone.</p>`;
   h+=`<div class="ahead"><h2><i class="md" style="background:${MODES.pair[1]}"></i>For two</h2><span>${prs.length?"matched where it can":""}</span></div>`;
   h+=prs.length?prs.map(id=>{const p=byId(id);return pairUp(B[id]).filter(x=>!f||x[0]===f||x[1]===f||x[2]===f).map(([a,b,want])=>b?prow(p,`<span class="avs">${av(a)}${av(b)}</span>${esc(nm(a))} + ${esc(nm(b))} · ${esc(schedLine(p))}`,""):prow(p,`<span class="avs">${av(a)}</span>${esc(nm(a))} ${want?"hopes to go with "+esc(want===myId?"you":nm(want)):"is looking for one more"}`,a!==myId&&!readOnly&&(!want||want===myId)?`<button class="btn sm" data-join="${esc(a)}" data-jid="${esc(id)}">Join</button>`:"")).join("")}).join(""):`<p class="hint">Nothing for two yet. Use this for the hike only two of you want, or a dinner date.</p>`;
-  h+=`<div class="ahead"><h2><i class="md" style="background:${MODES.solo[1]}"></i>Solo</h2><span>${solo.length?"so the others know where you are":""}</span></div>`;
+  h+=`<div class="ahead"><h2><i class="md" style="background:${MODES.solo[1]}"></i>Solo</h2><span>${solo.length?"so the others know":""}</span></div>`;
   h+=solo.length?solo.map(([u,L])=>`<p class="who1">${av(u)} <b>${esc(nm(u))}</b></p>`+L.map(id=>{const p=byId(id);return prow(p,esc(schedLine(p)),"")}).join("")).join(""):`<p class="hint">No solo plans yet.</p>`;
   h+=`<div class="btns" style="margin-top:22px"><button class="btn pri" data-go="cal">Open the calendar</button><button class="btn" data-go="map">Browse the map</button></div><p class="hint">Picks are shared with everyone on the plan. Tap a row to see the place, set a day and mark it booked. Skip means not for me, and stops a place from asking you again.</p>`;
   $("pl-body").innerHTML=h}
