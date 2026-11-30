@@ -3,7 +3,8 @@
 Interactive map and planner for a month on Hawaiʻi Island (Dec 4, 2026 – Jan 4, 2027): state parks, AllTrails hikes, biking routes, beaches, food, sights, things to book, events, weather and surf.
 
 - `index.html` is the whole app (no build step).
-- `api/db.js` is a Vercel function that stores the shared plan (statuses, days, notes, votes, added places, names) so everyone who opens the site sees the same plan.
+- `api/db.js` is a Vercel function that stores the shared plan (statuses, days, notes, votes, added places, names, who's-in picks, the book-by list and packing ticks) so everyone who opens the site sees the same plan.
+- The page has five sections: Today, Map, Plan (who's in), Lists (book by and packing) and Info (urgent care, pharmacy and groceries near the house).
 
 ## Deploying on Vercel
 

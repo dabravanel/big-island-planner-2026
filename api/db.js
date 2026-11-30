@@ -1,10 +1,10 @@
 // Shared trip plan storage for the Vercel copy of the planner.
-// GET  /api/db            -> every collection: {plan:{id:doc}, custom:{...}, votes:{...}, settings:{...}, weather:{...}, people:{...}}
+// GET  /api/db            -> every collection: {plan:{id:doc}, custom:{...}, votes:{...}, settings:{...}, weather:{...}, people:{...}, wants:{...}, todo:{...}, pack:{...}}
 // POST /api/db {op, path, value}   op = "set" | "delete", path = "collection/docId"
 // Storage: Upstash Redis over its REST API (added from the Vercel Marketplace, which sets the env vars below).
 // Optional: set TRIP_CODE in Vercel to require a code for edits; viewing stays open.
 
-const COLS = ["plan", "custom", "votes", "settings", "weather", "people"];
+const COLS = ["plan", "custom", "votes", "settings", "weather", "people", "wants", "todo", "pack"];
 const ID = /^[A-Za-z0-9_~-]{1,64}$/;
 const MAX_BYTES = 8000;
 const MAX_DOCS = 600;
