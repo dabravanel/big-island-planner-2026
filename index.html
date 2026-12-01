@@ -215,12 +215,12 @@ a{color:inherit;text-underline-offset:3px}
 .lay-map .mapwrap{height:calc(100svh - var(--navh))}
 @media(max-width:860px){.mapwrap{height:calc(100svh - 56px - var(--navh))}.app.lay-map .mapwrap{height:calc(100svh - var(--navh))}}
 .sheet{z-index:30}.scrim{z-index:29}.toast{z-index:60;bottom:calc(20px + var(--navh))}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--navh);padding:0 max(0px,calc(50% - 300px)) env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--card) 93%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--mute);cursor:pointer;position:relative}
-.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav button[aria-current=page]{color:var(--accent)}
-.nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:50%;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:translateX(-50%)}
-.nav .dot{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;height:17px;border-radius:99px;background:var(--accent);color:#fff;font:700 10.5px/17px Barlow,sans-serif;text-align:center;padding:0 4px}
+.tabnav{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--navh);padding:0 max(0px,calc(50% - 300px)) env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--card) 93%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--mute);cursor:pointer;position:relative}
+.tabnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabnav button[aria-current=page]{color:var(--accent)}
+.tabnav button[aria-current=page]::before{content:"";position:absolute;top:0;left:50%;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:translateX(-50%)}
+.tabnav .dot{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;height:17px;border-radius:99px;background:var(--accent);color:#fff;font:700 10.5px/17px Barlow,sans-serif;text-align:center;padding:0 4px}
 .page{min-height:100svh;padding-bottom:calc(var(--navh) + 40px)}
 .pg{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 0}
 .ph{margin:6px 0 4px}.ph h1{margin-top:2px}
@@ -389,7 +389,7 @@ details.know li b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:
   </form>
 </div></main>
 <main class="page" id="v-info" hidden><div class="pg" id="pg-info"></div></main>
-<nav class="nav" id="nav" aria-label="Sections">
+<nav class="tabnav" id="nav" aria-label="Sections">
   <button data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M3 17h18M6 20.5h12"/></svg>Today</button>
   <button data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
   <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M2.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.500 5.500 4.500M14.500 15c2.800-.6 5.500.6 6.500 3.500"/></svg>Plan<span class="dot" id="dot-plan" hidden></span></button>
@@ -800,7 +800,7 @@ function zoomAt(cx,cy,fz){cancelAnimationFrame(anim);userCam=true;const r=map.ge
 function showOnMap(p){if(!cam)return;userCam=true;const {W,H,T,cyp}=dims(),k=cam.k,sx=W/2+(X(p.lon)-cam.x)*k,sy=cyp+(Y(p.lat)-cam.y)*k,low=innerWidth<=860?H*.42:H-90;
   if(sx>40&&sx<W-40&&sy>T+30&&sy<low)return;const k2=Math.max(k,islK()*2.4);flyTo({x:X(p.lon),y:Y(p.lat)+(innerWidth<=860?H*.16/k2:0),k:k2},600)}
 function driveKm(a,b){const R=6371,q=Math.PI/180,dl=(b.lat-a.lat)*q,dn=(b.lon-a.lon)*q,h=Math.sin(dl/2)**2+Math.cos(a.lat*q)*Math.cos(b.lat*q)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function driveMin(p){const f={volcano:1.75,kau:1.4,hamakua:1.45,hilo:1.35,maunakea:1.6}[p.a]||1.3;return Math.max(5,Math.round(driveKm(HOME,p)*f/70*60/5)*5)}
+function driveMin(p){if(p.c==="need")return needMin(p);const f={volcano:1.75,kau:1.4,hamakua:1.45,hilo:1.35,maunakea:1.6}[p.a]||1.3;return Math.max(5,Math.round(driveKm(HOME,p)*f/70*60/5)*5)}
 function legMin(a,b){return Math.max(5,Math.round(driveKm(a,b)*1.4/65*60/5)*5)}
 const fmtDur=m=>m<60?m+" min":Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":"");
 const kfmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+"k":""+n;
@@ -1239,13 +1239,13 @@ const BOOK=[
  ["offline","2026-12-03","Download the Big Island for offline Google Maps","Signal drops on Saddle Road and in Kaʻū. Do it on wifi before flying.",""],
  ["mantas","2026-12-03","Book the manta ray night snorkel","Put it in the first week, so there is time to rebook if swell cancels the night.","mantas"],
  ["nye","2026-12-05","Decide on New Year's Eve and book it","Resort lūʻau and dinners with fireworks are the first things to sell out.","nye"],
- ["luau","2026-12-05","Pick a lūʻau and a night","Holiday-week dates go first. Eight are listed under Book ahead on the map.","voyagers"],
+ ["luau","2026-12-05","Pick a lūʻau and a night","Holiday-week dates go first. Mark the one you book as Booked on the map and this ticks itself.","@luau"],
  ["xmas","2026-12-08","Reserve Christmas Eve or Christmas Day dinner","Check who is open and book a table for four.",""],
- ["waimea","2026-12-08","Reserve dinner in Waimea (Merriman's or FORC)","Charlotte's top pick for a nice dinner. Both book online.","merrimans"],
+ ["waimea","2026-12-08","Reserve dinner in Waimea (Merriman's or FORC)","Charlotte's top pick for a nice dinner. Both book online.","merrimans forc"],
  ["mksummit","2026-12-08","Book the Maunakea summit sunset tour","Skies are darkest near the new moon; the calendar lists the moon phases.","mksummit"],
  ["fairwind","2026-12-10","Book the Kealakekua Bay snorkel cruise","Charlotte's tip: do it on the warmest day.","fairwind"],
  ["heli","2026-12-10","Book the helicopter tour","Ask about the weather policy when you book.","heli"],
- ["waipio","2026-12-12","Book a Waipiʻo Valley tour or a zipline","Visitors can go down into Waipiʻo Valley only with a permitted tour.","waipiotour"],
+ ["waipio","2026-12-12","Book a Waipiʻo Valley tour or a zipline","Visitors can go down into Waipiʻo Valley only with a permitted tour.","waipiotour umauma kohalazip"],
  ["whales","2026-12-18","Book a whale-watching cruise for late in the trip","Humpback numbers build through December and into January.","whales"]];
 const PACK=[
  ["Documents and money",[["id","Photo ID and the rental car booking"],["pass","America the Beautiful pass, plus the ID that matches it"],["card","A card for Hāpuna and other pay stations (card only)"],["cash","Some cash for farm stands and the Papakōlea shuttle"]]],
@@ -1348,10 +1348,12 @@ function drawPlan(){
   $("pl-body").innerHTML=h}
 
 /* ----- lists ----- */
+const pidsOf=x=>!x.pid?[]:x.pid==="@luau"?P.filter(p=>ICON_ID[p.id]==="luau").map(p=>p.id):x.pid.split(" ").filter(id=>byId(id));
+const isBk=id=>["booked","paid"].includes(status(id));
 function todos(){const L=BOOK.map(([id,due,t,n,pid])=>({id,due,t,n,pid}));Object.keys(todo).forEach(id=>{const d=todo[id];if(d&&d.custom)L.push({id,due:d.due,t:d.t,n:"",custom:true})});
-  return L.map(x=>Object.assign(x,{done:!!(todo[x.id]&&todo[x.id].done),who:(todo[x.id]&&todo[x.id].who)||""})).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due))}
+  return L.map(x=>{const ps=pidsOf(x),bk=ps.find(isBk);return Object.assign(x,{pids:ps,bk:bk||"",done:!!bk||!!(todo[x.id]&&todo[x.id].done),who:(todo[x.id]&&todo[x.id].who)||""})}).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due))}
 function tdRow(x){const d=dd(todayHST(),x.due),late=!x.done&&d<0,dt=new Date(x.due+"T00:00:00Z"),rel=x.done?"Done":d<0?(-d)+" day"+(d===-1?"":"s")+" late":d===0?"Due today":d===1?"Due tomorrow":"Due in "+d+" days";
-  return `<li class="td${x.done?" done":late?" late":""}"><div class="when"><span>${MO[dt.getUTCMonth()]}</span><b>${dt.getUTCDate()}</b></div><div><div class="t">${esc(x.t)}</div>${x.n?`<div class="n">${esc(x.n)}</div>`:""}<div class="meta">${x.who?`<button class="pill" data-claim="${esc(x.id)}" ${x.who===myId&&!readOnly?"":"disabled"}>${esc(nm(x.who))}${x.who===myId&&!readOnly?" ✕":""}</button>`:`<button class="pill open" data-claim="${esc(x.id)}" ${readOnly?"disabled":""}>I'll do it</button>`}<span>${rel}</span>${x.pid&&byId(x.pid)?`<button class="linkb" data-open="${esc(x.pid)}">Open</button>`:""}${x.custom&&!readOnly?`<button class="linkb" data-tdel="${esc(x.id)}">Remove</button>`:""}</div></div><input type="checkbox" data-td="${esc(x.id)}" aria-label="Done: ${esc(x.t)}" ${x.done?"checked":""} ${readOnly?"disabled":""}></li>`}
+  return `<li class="td${x.done?" done":late?" late":""}"><div class="when"><span>${MO[dt.getUTCMonth()]}</span><b>${dt.getUTCDate()}</b></div><div><div class="t">${esc(x.t)}</div>${x.n?`<div class="n">${esc(x.n)}</div>`:""}<div class="meta">${x.who?`<button class="pill" data-claim="${esc(x.id)}" ${x.who===myId&&!readOnly?"":"disabled"}>${esc(nm(x.who))}${x.who===myId&&!readOnly?" ✕":""}</button>`:`<button class="pill open" data-claim="${esc(x.id)}" ${readOnly?"disabled":""}>I'll do it</button>`}<span>${rel}</span>${x.bk?`<span class="ok">${STATUS[status(x.bk)]}: ${esc(byId(x.bk).s)}</span>`:""}${x.pids.length?`<button class="linkb" data-open="${esc(x.bk||x.pids[0])}">Open</button>`:""}${x.custom&&!readOnly?`<button class="linkb" data-tdel="${esc(x.id)}">Remove</button>`:""}</div></div><input type="checkbox" data-td="${esc(x.id)}" aria-label="Done: ${esc(x.t)}" ${x.done?"checked":""} ${readOnly?"disabled":""}></li>`}
 function setTodo(id,ch){const cur=Object.assign({done:false,who:""},todo[id]||{},ch);todo=Object.assign({},todo,{[id]:cur});all();saveDoc("todo",id,cur)}
 function packHTML(){const mine=pack[myId]||{},tot=PACK.reduce((a,g)=>a+g[1].length,0),cnt=u=>PACK.reduce((a,g)=>a+g[1].filter(i=>(pack[u]||{})[i[0]]).length,0),G=pack._group||{},ids=memberIds().filter(u=>pack[u]&&u!==myId&&u!=="_group");
   let h=`<div class="card"><b>${cnt(myId)} of ${tot} packed</b><div class="pbar"><i style="width:${Math.round(cnt(myId)/tot*100)}%"></i></div><div class="hint">Your ticks are saved under your name${ids.length?". "+ids.map(u=>esc(nm(u))+" "+cnt(u)+"/"+tot).join(" · "):""}.</div></div>`;
@@ -1411,7 +1413,7 @@ function showNeed(id){setView("map");if(lay==="list")setLay("both");if(id==="hom
 
 /* ----- views ----- */
 function drawPage(){({today:drawToday,plan:drawPlan,lists:drawLists,info:drawInfo}[pgv]||(()=>{}))()}
-function drawNav(){const a=waiting().length,t=todayHST(),b=todos().filter(x=>!x.done&&x.due<=t).length;const A=$("dot-plan"),Bd=$("dot-lists");A.hidden=!a;A.textContent=a;Bd.hidden=!b;Bd.textContent=b}
+function drawNav(){const a=waiting().length,t=todayHST(),b=todos().filter(x=>!x.done&&x.due<t).length;const A=$("dot-plan"),Bd=$("dot-lists");A.hidden=!a;A.textContent=a;Bd.hidden=!b;Bd.textContent=b}
 function setView(v,keep){if(!VIEWS.includes(v))v="map";pgv=v;document.querySelector(".app").hidden=v!=="map";VIEWS.forEach(k=>{if(k!=="map")$("v-"+k).hidden=k!==v});
   document.querySelectorAll("#nav [data-v]").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
@@ -1440,7 +1442,11 @@ document.addEventListener("click",async e=>{const T=e.target;let b;
   if((b=T.closest(".page .item[data-id]"))){pick(b.dataset.id);return}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="whoname"){e.preventDefault();whoPick(null,e.target.value)}});
 document.addEventListener("change",async e=>{const T=e.target;
-  if(T.dataset.td){if(readOnly)return;setTodo(T.dataset.td,{done:T.checked});return}
+  if(T.dataset.td){if(readOnly)return;const x=todos().find(y=>y.id===T.dataset.td);if(!x)return;
+    if(T.checked&&x.pids.length===1&&!x.bk)up(x.pids[0],"status","booked");
+    if(!T.checked&&x.bk){x.pids.filter(isBk).forEach(id=>up(id,"status","suggested"));toast("Set back to Suggested on the map.")}
+    if(T.checked&&x.pids.length>1&&!x.bk)toast("Done. Mark which one you booked on the map too.");
+    setTodo(x.id,{done:T.checked});return}
   if(T.dataset.pk){const k=T.dataset.pk,on=T.checked;if(readOnly||!(await ensureMe())){T.checked=!on;return}const d=Object.assign({},pack[myId]||{});if(on)d[k]=true;else delete d[k];pack=Object.assign({},pack,{[myId]:d});all();saveDoc("pack",myId,{d})}});
 $("pq").addEventListener("input",e=>{addQ=e.target.value.trim();drawPlan()});
 $("tdadd").addEventListener("submit",e=>{e.preventDefault();const t=$("tdt").value.trim().slice(0,80),due=$("tdd").value;if(!t){toast("Say what needs doing.");return}if(!/^\d{4}-\d\d-\d\d$/.test(due)){toast("Pick a date.");return}
