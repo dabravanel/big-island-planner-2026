@@ -1242,7 +1242,11 @@ function drawAddForm(){
   ["an","ac","ap","ao"].forEach(k=>sheet.querySelector("#"+k).oninput=e=>{draft[{an:"n",ac:"c",ap:"pp",ao:"note"}[k]]=e.target.value});
 }
 function pick(id){sel=id;draft=null;all();if(id&&id!=="home"&&pgv==="map"){const p=byId(id);if(p)showOnMap(p)}}
-function all(){if(pgv==="map"){drawTabs();drawMap();drawList()}else drawPage();drawNav();drawSheet()}
+function editing(){const a=document.activeElement;if(!a||a===document.body)return false;if(a.id==="q"||a.id==="pq")return false;
+  if(a.tagName==="TEXTAREA")return true;if(a.tagName!=="INPUT")return false;return !/^(checkbox|radio|button|submit|range|color|file)$/.test(a.type)}
+let heldRender=false;
+document.addEventListener("focusout",()=>{if(heldRender)setTimeout(()=>{if(heldRender&&!editing()){heldRender=false;all()}},0)});
+function all(){if(editing()){heldRender=true;return}if(pgv==="map"){drawTabs();drawMap();drawList()}else drawPage();drawNav();drawSheet()}
 
 /* ---------- tabs and events ---------- */
 const MAG=`<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 L14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -1701,7 +1705,7 @@ document.addEventListener("click",async e=>{const T=e.target;let b;
   if(T.closest("#whook")){whoPick(null,$("whoname").value);return}
   if(T.closest("#whox")||T.id==="whoscrim"){closeWho(false);return}
   if((b=T.closest(".page .item[data-id],.page .slink[data-id]"))){pick(b.dataset.id);return}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="whoname"){e.preventDefault();whoPick(null,e.target.value)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="whoname"){e.preventDefault();e.target.blur();whoPick(null,e.target.value)}});
 document.addEventListener("change",async e=>{const T=e.target;
   if(T.dataset.td){if(readOnly)return;const x=todos().find(y=>y.id===T.dataset.td);if(!x)return;
     if(T.checked&&x.pids.length===1&&!x.bk)up(x.pids[0],"status","booked");
@@ -1711,7 +1715,7 @@ document.addEventListener("change",async e=>{const T=e.target;
   if(T.dataset.pk){const k=T.dataset.pk,on=T.checked;if(readOnly||!(await ensureMe())){T.checked=!on;return}const d=Object.assign({},pack[myId]||{});if(on)d[k]=true;else delete d[k];pack=Object.assign({},pack,{[myId]:d});all();saveDoc("pack",myId,{d})}});
 $("pq").addEventListener("input",e=>{addQ=e.target.value.trim();drawPlan()});
 document.addEventListener("submit",async e=>{const f=e.target.closest("form.tdq");if(!f)return;e.preventDefault();const g=n=>f.querySelector(`[name=${n}]`).value;
-  if(await addTodo({t:g("t"),due:g("d"),time:g("tm"),w:g("w"),pid:f.dataset.pid}))f.querySelector("[name=t]").value=""});
+  if(await addTodo({t:g("t"),due:g("d"),time:g("tm"),w:g("w"),pid:f.dataset.pid})){f.querySelector("[name=t]").value="";if(document.activeElement)document.activeElement.blur()}if(heldRender&&!editing()){heldRender=false;all()}});
 window.addEventListener("hashchange",()=>{const v=(location.hash||"").slice(1);if(VIEWS.includes(v)&&v!==pgv)setView(v)});
 setInterval(()=>{if(document.hidden)return;if(pgv==="today"){loadCams($("td-cam"));const eb=document.querySelector(".thero .eb");if(eb)eb.textContent=dLabel(todayHST())+" · "+hstClock()+" in Kona"}if(sheet.classList.contains("open"))loadCams(sheet)},20000);
 
