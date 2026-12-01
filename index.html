@@ -386,6 +386,7 @@ details.know:nth-child(3n){border-top-color:var(--accent)}
 .flm{transform-box:fill-box;transform-origin:50% 100%;animation:flk 1.6s ease-in-out infinite alternate}
 @keyframes flk{0%{transform:scaleY(1);opacity:.95}50%{transform:scaleY(.82) skewX(4deg);opacity:.8}100%{transform:scaleY(1.08);opacity:1}}
 @media(prefers-reduced-motion:reduce){.flm{animation:none}}
+.pnote{display:block;font-style:italic;color:var(--ink);opacity:.82;margin-top:3px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1416,7 +1417,7 @@ function drawPlan(){
    <div class="kpis"><div><b>${full}</b><small>all ${N} in</small></div><div><b>${tog.length}</b><small>group ideas</small></div><div><b>${prs.length}</b><small>for two</small></div><div><b>${wt.length}</b><small>waiting on you</small></div></div>`;
   let h="";
   if(addQ){const res=findBy(addQ).slice(0,8);h+=`<div class="ahead"><h2>Add a pick</h2><span>${res.length?"who would you do it with?":"nothing matches"}</span></div><div class="picks">`+res.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · "+esc(AREAS[p.a].n),"")}${mq(p.id,true)}</div>`).join("")+`</div>`;$("pl-body").innerHTML=h;return}
-  if(wt.length&&(!f||f===myId))h+=`<div class="ahead"><h2>Waiting on you</h2><span>${wt.length}</span></div>`+`<div class="picks">`+wt.map(id=>{const p=byId(id),es=B[id].filter(e=>e.u!==myId&&(e.m==="all"||e.m==="pair"));return `<div class="pick">${prow(p,es.map(e=>esc(nm(e.u))+(e.m==="all"?" wants everyone":e.p===myId?" wants to go with you":" wants one more")).join(" · "),"")}${mq(id,true)}</div>`}).join("")+`</div>`;
+  if(wt.length&&(!f||f===myId))h+=`<div class="ahead"><h2>Waiting on you</h2><span>${wt.length}</span></div>`+`<div class="picks">`+wt.map(id=>{const p=byId(id),es=B[id].filter(e=>e.u!==myId&&(e.m==="all"||e.m==="pair"));return `<div class="pick">${prow(p,es.map(e=>esc(nm(e.u))+(e.m==="all"?" wants everyone":e.p===myId?" wants to go with you":" wants one more")).join(" · ")+(st(id).note?`<span class="pnote">${esc(st(id).note.replace(/^[^:·]{0,30}'s pick: /,""))}</span>`:""),"")}${mq(id,true)}</div>`}).join("")+`</div>`;
   if(Object.keys(mine).length<6&&!readOnly&&(!f||f===myId)){const top=P.filter(p=>p.m&&p.c!=="event"&&!mine[p.id]&&!wt.includes(p.id)).sort((a,b)=>b.m-a.m).slice(0,5);h+=`<div class="ahead"><h2>Start here</h2><span>the places most guides name</span></div>`+`<div class="picks">`+top.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · in "+p.m+" guides","")}${mq(p.id,true)}</div>`).join("")+`</div>`}
   if(ids.length>1)h+=`<div class="pchips" role="group" aria-label="Show picks for">${[["all","Everyone"]].concat(ids.map(u=>[u,u===myId?(nm(u)==="You"?"You":nm(u)+" (you)"):nm(u)])).map(([u,n])=>`<button class="pchip" data-who="${esc(u)}" aria-pressed="${(f||"all")===u}">${esc(n)}</button>`).join("")}</div>`;
   const pu=f||myId,plate=todos().filter(x=>!x.done&&x.who&&x.who===pu),unc=todos().filter(x=>!x.done&&!x.who).length;
