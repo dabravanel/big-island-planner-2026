@@ -387,6 +387,44 @@ details.know:nth-child(3n){border-top-color:var(--accent)}
 @keyframes flk{0%{transform:scaleY(1);opacity:.95}50%{transform:scaleY(.82) skewX(4deg);opacity:.8}100%{transform:scaleY(1.08);opacity:1}}
 @media(prefers-reduced-motion:reduce){.flm{animation:none}}
 .pnote{display:block;font-style:italic;color:var(--ink);opacity:.82;margin-top:3px;line-height:1.35}
+/* ---------- Hawaiʻi, louder: illustrated hero, banner headers, wave nav ---------- */
+.thero{background:#0b6a80;min-height:330px;display:flex;flex-direction:column;justify-content:flex-start;text-shadow:0 1px 10px rgba(0,0,0,.28)}
+.thero .scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.thero .hw path{animation:hwv 6s ease-in-out infinite alternate}
+@keyframes hwv{to{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.thero .hw path{animation:none}}
+.thero>*:not(.scene){position:relative}
+.thero .wxp{margin-top:auto;background:rgba(6,30,40,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.thero.sky-day .eb,.thero.sky-dawn .eb{opacity:1}
+.thero .hiname{background:rgba(6,30,40,.25)}
+/* banner page headers */
+.ph{position:relative;overflow:hidden;border-radius:20px;padding:22px 22px 26px;margin:4px 0 14px;color:#fff;--bannerbg:#0e7f86;
+  background:linear-gradient(135deg,#0b6a80 0%,#0f8c8f 55%,#2aa7a0 100%)}
+.ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 34' preserveAspectRatio='none'%3E%3Cpath d='M0 14C50 2 90 26 140 16S230 2 280 14 360 28 400 16V34H0Z' fill='%23fff' fill-opacity='.12'/%3E%3Cpath d='M0 24C60 14 100 34 160 26S250 14 300 24 370 34 400 28V34H0Z' fill='%23fff' fill-opacity='.16'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#v-lists .ph{--bannerbg:#c9563d;background:linear-gradient(135deg,#c2452f 0%,#e0603f 55%,#f29a4a 100%)}
+#v-info .ph,#pg-info .ph{--bannerbg:#3d6d4f;background:linear-gradient(135deg,#2f5f45 0%,#3f7d55 55%,#7aa35a 100%)}
+.ph h1{color:#fff;position:relative;z-index:1}
+.ph .eyebrow{color:rgba(255,255,255,.85);position:relative;z-index:1}
+.ph .eyebrow::before{display:none}
+.ph .hw{font:400 22px/1 Pacifico,cursive;margin:0 0 6px;color:#ffe2a6;position:relative;z-index:1}
+.ph .lede{color:rgba(255,255,255,.9)!important;position:relative;z-index:1}
+.ph .mebar{position:relative;z-index:1}
+.ph .mebar,.ph .mebar *{color:#fff}
+.ph .leaf{position:absolute;right:-10px;top:-18px;width:140px;height:168px;color:rgba(255,255,255,.16);transform:rotate(-28deg);pointer-events:none}
+.ph .leaf>path{opacity:.9}
+/* nav: sand bar with a wave edge, hibiscus dot on the active tab */
+.tabnav{background:color-mix(in srgb,light-dark(#fff8ea,#162022) 94%,transparent);box-shadow:none}
+.tabnav::before{content:"";position:absolute;left:0;right:0;top:-10px;height:11px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='11'%3E%3Cpath d='M0 11V6C15 0 15 0 30 6S45 12 60 6V11Z' fill='%23fff8ea'/%3E%3C/svg%3E") left bottom/60px 11px repeat-x}
+@media(prefers-color-scheme:dark){.tabnav::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='11'%3E%3Cpath d='M0 11V6C15 0 15 0 30 6S45 12 60 6V11Z' fill='%23162022'/%3E%3C/svg%3E")}}
+.tabnav button[aria-current=page]::before{top:auto;bottom:calc(5px + env(safe-area-inset-bottom,0px));width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:-9px 0 0 -1px var(--lei),9px 0 0 -1px var(--lagoon)}
+.tabnav button[aria-current=page] svg{stroke:var(--accent)}
+/* segmented control and checkboxes in island colours */
+.seg{background:color-mix(in srgb,var(--lagoon) 12%,var(--card))}
+.seg button[aria-pressed=true]{background:var(--lagoon);color:#fff;box-shadow:0 4px 12px -6px rgba(15,140,143,.7)}
+input[type=checkbox]{accent-color:var(--lagoon)}
+.btn.primary,.fab{background:linear-gradient(135deg,#e0503a,#f08a4b)!important}
+.cam{border-radius:18px!important}
+.camchips button[aria-pressed=true]{background:var(--lagoon)!important;color:#fff!important;border-color:var(--lagoon)!important}
 </style>
 </head>
 <body>
@@ -448,7 +486,7 @@ details.know:nth-child(3n){border-top-color:var(--accent)}
   <div id="pl-body"></div>
 </div></main>
 <main class="page" id="v-lists" hidden><div class="pg">
-  <header class="ph"><p class="eyebrow">Lists</p><h1>Before we fly</h1></header>
+  <header class="ph"><p class="hw">Nā papa</p><p class="eyebrow">Lists</p><h1>Before we fly</h1></header>
   <div class="seg" id="ltabs" role="group" aria-label="Lists"><button data-lt="book" aria-pressed="true">Book by</button><button data-lt="pack" aria-pressed="false">Packing</button></div>
   <div id="ls-body"></div>
 </div></main>
@@ -1294,6 +1332,38 @@ function cleanWX(o){try{if(!o||typeof o.at!=="number"||!Array.isArray(o.days))re
   for(const d of days){const sv=o.surf&&o.surf[d];if(sv&&typeof sv==="object"){const v={};for(const k of ["n","e","s","w"]){const p=sv[k];if(Array.isArray(p)&&+p[0]>=0&&+p[1]>=+p[0]&&+p[1]<80)v[k]=[Math.round(+p[0]),Math.round(+p[1])]}if(Object.keys(v).length)surf[d]=v}
     if(o.notes&&typeof o.notes[d]==="string")notes[d]=S(o.notes[d],240)}
   return {at:o.at,issued:S(o.issued,60),surfIssued:S(o.surfIssued,60),days,wx,surf,notes,outlook:S(o.outlook,700)}}catch(e){return null}}
+/* ----- Hawaiʻi illustration kit: time-of-day hero scene, page banners ----- */
+function skyMode(h){return h<6||h>=19?"night":h<9?"dawn":h<16?"day":"dusk"}
+function palmSVG(x,y,s,col,flip){const fr=[[-58,-6],[-30,-34],[4,-44],[36,-30],[60,-4],[-46,14],[44,18]];
+  const f=fr.map(([dx,dy])=>{const mx=dx*.55,my=dy*.55-14;return `<path d="M0 0Q${mx} ${my-10} ${dx} ${dy}Q${mx+4} ${my+2} 0 0Z"/>`}).join("");
+  return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})" fill="${col}"><path d="M-2 0C6 40 2 90 -12 150L-2 150C12 92 14 40 4 0Z"/>${f}<circle cx="-3" cy="4" r="4"/><circle cx="4" cy="6" r="3.6"/></g>`}
+function heroScene(hr){const m=skyMode(hr);
+  const S={night:["#0b1736","#1f3a6e","#28507e"],dawn:["#f7b98d","#f9dcb0","#8ccbe0"],day:["#1384c9","#3fb0e0","#9fdcec"],dusk:["#2c3d7a","#c95a63","#f6a54a"]}[m],
+    O={night:["#0d2c4e","#071a30"],dawn:["#3a9fb6","#1b6f8c"],day:["#0f9fb3","#075f78"],dusk:["#2f6f8c","#123f5c"]}[m],
+    M={night:"#0a1a33",dawn:"#6d6a86",day:"#2f6f7f",dusk:"#3a2f52"}[m],M2={night:"#081426",dawn:"#4f5470",day:"#2c6673",dusk:"#2a2442"}[m],
+    sun=m==="night"?`<circle cx="318" cy="52" r="14" fill="#f5efd6"/><circle cx="324" cy="47" r="13" fill="${S[0]}"/>${[[40,30],[90,60],[150,24],[210,48],[260,20],[370,80],[120,90],[300,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.9:1.4}" fill="#fff" opacity=".8"/>`).join("")}`
+      :m==="day"?`<circle cx="300" cy="46" r="20" fill="#fff6c9" opacity=".95"/><circle cx="300" cy="46" r="34" fill="#fff6c9" opacity=".18"/>`
+      :`<circle cx="${m==="dawn"?110:270}" cy="168" r="30" fill="${m==="dawn"?"#ffe3a3":"#ffcf6b"}"/><circle cx="${m==="dawn"?110:270}" cy="168" r="52" fill="#ffd27a" opacity=".2"/>`,
+    glint=m==="night"?"#f5efd6":"#fff2c4";
+  return `<svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+   <linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S[0]}"/><stop offset=".62" stop-color="${S[1]}"/><stop offset="1" stop-color="${S[2]}"/></linearGradient>
+   <linearGradient id="hoc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${O[0]}"/><stop offset="1" stop-color="${O[1]}"/></linearGradient>
+   <linearGradient id="hsc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".55" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><linearGradient id="hsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
+   <rect width="400" height="260" fill="url(#hsk)"/>${sun}
+   <path d="M-10 172C40 150 90 118 150 112S240 128 290 150 380 166 420 170V180H-10Z" fill="${M}" opacity=".75"/>
+   <path d="M-10 176C30 166 60 150 96 148S150 162 190 170 250 176 290 176V184H-10Z" fill="${M2}"/>
+   <rect y="174" width="400" height="90" fill="url(#hoc)"/>
+   ${m!=="day"?`<path d="M${m==="dawn"?92:252} 180h36M${m==="dawn"?84:244} 190h52M${m==="dawn"?96:256} 200h28" stroke="${glint}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`:""}
+   <g class="hw" fill="none" stroke="#fff" stroke-linecap="round" opacity=".35"><path d="M14 246c8-4 16-4 24 0s16 4 24 0M150 252c8-4 16-4 24 0s16 4 24 0M230 242c8-4 16-4 24 0s16 4 24 0"/></g>
+   <g transform="translate(120 196)" fill="${M2}" opacity=".85"><path d="M-22 0h44l-6 5h-32Z"/><path d="M-10 0V-17M-10-17 3-3" stroke="${M2}" stroke-width="1.3" fill="none"/><path d="M-9-16 6-4H-9Z" opacity=".8"/><path d="M-16 7h30" stroke="${M2}" stroke-width="1.2"/></g>
+   ${palmSVG(372,118,.95,M2,0)}${palmSVG(340,150,.62,M2,1)}
+   <path d="M250 260C280 236 330 226 410 228V262Z" fill="${M2}"/>
+   <rect width="400" height="260" fill="url(#hsc)"/><rect y="150" width="400" height="110" fill="url(#hsb)"/></svg>`}
+/* page banner: monstera + waves, used behind each page header */
+const LEAF=(()=>{const W=[];for(const sd of [-1,1])for(const y of [-34,-16,2,20,36])W.push(`<path d="M${sd*58} ${y-5}L${sd*9} ${y+3}L${sd*58} ${y+9}Z" fill="#000"/>`);
+  return `<svg class="leaf" viewBox="-50 -60 100 120" aria-hidden="true"><defs><mask id="lfm"><rect x="-60" y="-70" width="120" height="140" fill="#fff"/>${W.join("")}<ellipse cx="-16" cy="-24" rx="3" ry="6" fill="#000"/><ellipse cx="17" cy="-6" rx="3" ry="6" fill="#000"/><ellipse cx="-17" cy="12" rx="3" ry="5" fill="#000"/></mask></defs><g mask="url(#lfm)"><path d="M0-44C-10-56-38-54-48-30-56-8-48 22-28 38-16 48-6 52 0 52 6 52 16 48 28 38 48 22 56-8 48-30 38-54 10-56 0-44Z" fill="currentColor"/></g><path d="M0-44C2-10 2 20 0 52M0 52C-2 58-4 62-6 66" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`})();
+{const h=document.querySelector("#v-lists .ph");if(h&&!h.querySelector(".leaf"))h.insertAdjacentHTML("beforeend",LEAF)}
+
 /* ---------- app views: Today / Map / Plan / Lists / Info ---------- */
 let pgv="map",wants={},todo={},pack={},people={},NAMES={},listTab="book",whoF="all",camSel="keauhou",addQ="",whoRes=null,nmBusy=false;
 try{const c=localStorage.getItem("bi-cam");if(c)camSel=c}catch(e){}
@@ -1413,7 +1483,7 @@ function drawPlan(){
   const prs=Object.keys(B).filter(id=>inv(id,"pair").length&&(!f||inv(id,"pair").some(e=>e.u===f||e.p===f)));
   const solo=ids.filter(u=>!f||u===f).map(u=>[u,Object.keys(wants[u]||{}).filter(id=>byId(id)&&wants[u][id].m==="solo")]).filter(x=>x[1].length);
   const full=tog.filter(id=>inv(id,"all").length>=N).length;
-  $("pl-head").innerHTML=`<header class="ph"><p class="eyebrow">Plan</p><h1>Who's in</h1><p class="lede">Say what you want to do and who with: everyone, one other person, or solo. The board lines people up, then you put it on the calendar.</p><div class="mebar">${meLine()}</div></header>
+  $("pl-head").innerHTML=`<header class="ph"><p class="hw">Hoʻolālā</p><p class="eyebrow">Plan</p><h1>Who's in</h1><p class="lede">Say what you want to do and who with: everyone, one other person, or solo. The board lines people up, then you put it on the calendar.</p><div class="mebar">${meLine()}</div>${LEAF}</header>
    <div class="kpis"><div><b>${full}</b><small>all ${N} in</small></div><div><b>${tog.length}</b><small>group ideas</small></div><div><b>${prs.length}</b><small>for two</small></div><div><b>${wt.length}</b><small>waiting on you</small></div></div>`;
   let h="";
   if(addQ){const res=findBy(addQ).slice(0,8);h+=`<div class="ahead"><h2>Add a pick</h2><span>${res.length?"who would you do it with?":"nothing matches"}</span></div><div class="picks">`+res.map(p=>`<div class="pick">${prow(p,esc(CATS[p.c].n)+" · "+esc(AREAS[p.a].n),"")}${mq(p.id,true)}</div>`).join("")+`</div>`;$("pl-body").innerHTML=h;return}
@@ -1495,7 +1565,7 @@ function drawToday(){
   const big=pre?`${left}<small>day${left===1?"":"s"} to go</small>`:post?`Mahalo<small>until next time</small>`:`Day ${i0+1}<small>of ${DKEY.length}</small>`;
   const hr=hstNow().getUTCHours(),gw=hr<11?["Aloha kakahiaka","Good morning"]:hr<17?["Aloha ʻauinalā","Good afternoon"]:["Aloha ahiahi","Good evening"],me=myName();
   const nxt=(()=>{if(pre||post)return "";const now=hstNow(),mins=now.getUTCHours()*60+now.getUTCMinutes();const c=[...onDay(t).map(p=>({n:p.s,t:st(p.id).time})),...todosOn(t).filter(x=>!x.done).map(x=>({n:x.t,t:x.time}))].filter(e=>e.t).map(e=>({n:e.n,m:+e.t.slice(0,2)*60+ +e.t.slice(3)-mins,t:e.t})).filter(e=>e.m>-30).sort((a,b)=>a.m-b.m)[0];return c?`<p class="nx">Next: <b>${esc(c.n)}</b> at ${fmtT(c.t)}${c.m>0?" · in "+fmtDur(c.m):" · now"}</p>`:""})();
-  $("td-top").innerHTML=`<header class="thero"><svg class="isl" viewBox="${ISL[0]-10} ${ISL[1]-10} ${ISL[2]-ISL[0]+20} ${ISL[3]-ISL[1]+20}" aria-hidden="true"><path d="${pathD(COAST)}Z"/></svg><svg class="hib" viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#ff6b57" stroke="#fff" stroke-opacity=".35" stroke-width=".8">${[0,72,144,216,288].map(r=>`<path transform="rotate(${r})" d="M0 0C-9-6-12-20-4-26C0-29 4-29 7-25C13-18 9-6 0 0Z"/>`).join("")}</g><circle r="4" fill="#ffd27a"/><path d="M0 0 9-15" stroke="#ffd27a" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="-15" r="1.8" fill="#ffd27a"/></svg><svg class="wv" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C40 10 70 34 110 24S180 8 220 20 300 36 340 22 390 12 400 16V46H0Z" fill="#fff" fill-opacity=".10"/><path d="M0 32C50 22 80 42 130 34S210 22 250 32 330 44 370 32 395 28 400 30V46H0Z" fill="#fff" fill-opacity=".14"/></svg>
+  $("td-top").innerHTML=`<header class="thero sky-${skyMode(hr)}">${heroScene(hr)}
    <p class="eb">${dLabel(t)} · ${hstClock()} in Kona</p><p class="greet" title="${gw[1]}">${gw[0]}${me?`, <b>${esc(me)}</b>`:""}</p>${me?"":`<button class="hiname" id="chgme">Add your name so the app knows who's planning</button>`}<h1>${big}</h1><p>Big Island, Dec 4 – Jan 4 · the four of us</p>${nxt}
    <div class="wxp">${glyphSmall(g[0])}<span><b>${g[1]}°${w&&w[4]!=null?" / "+w[4]+"°":""}</b>${esc(g[3])}${w?(w[2]?" · "+w[2]+"% rain":" · dry"):""}<small>${w?"Kona today":"Kona, a typical December day"} · sunrise ${sun.rise} · sunset ${sun.set} · ${mn}</small></span></div></header>
    <div class="qas"><a class="qa" href="${HOMEURL}" target="_blank" rel="noopener">${QI.home}<span>Drive home</span></a><button class="qa" data-go="cal">${QI.cal}<span>Calendar</span></button><button class="qa" data-go="info:med">${QI.plus}<span>Urgent care</span></button><button class="qa" data-go="info:shops">${QI.cart}<span>Groceries</span></button></div>`;
@@ -1519,7 +1589,7 @@ const needURL=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURICom
 function needSheet(p){sheet.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><span class="tag" style="background:${CATS.need.c}">${esc(p.kind)}</span><h3 style="margin:8px 50px 4px 0">${esc(p.n)}</h3><div class="hint" style="margin:0 0 6px">${esc(p.addr)} · ≈${fmtDur(needMin(p))} drive from the house (rough)</div><p style="margin:10px 0 0">${esc(p.info)}</p><dl>${p.hrs?`<dt>Hours</dt><dd><b>${esc(p.hrs)}</b></dd>`:""}${p.ph?`<dt>Phone</dt><dd><a href="tel:+1${p.ph.replace(/\D/g,"")}">${esc(p.ph)}</a></dd>`:""}</dl><div class="btns" style="margin-top:10px"><a class="btn pri" href="${esc(needURL(p))}" target="_blank" rel="noopener">Directions ↗</a></div><div class="hint">Hours were checked in late November 2026; call before a special trip.</div>`;open();sheet.querySelector("#close").onclick=()=>pick(null)}
 function drawInfo(){const E=P.filter(p=>p.c==="need").sort((a,b)=>driveKm(HOME,a)-driveKm(HOME,b)),grp=k=>E.filter(p=>p.kind===k),
   card=p=>`<div class="ess"><h3>${esc(p.n)}</h3><p>${esc(p.addr)} · ≈${fmtDur(needMin(p))} from the house</p>${p.hrs?`<p><b>${esc(p.hrs)}</b></p>`:""}<p>${esc(p.info)}</p><div class="acts2">${p.ph?`<a href="tel:+1${p.ph.replace(/\D/g,"")}">Call ${esc(p.ph)}</a>`:""}<a href="${esc(needURL(p))}" target="_blank" rel="noopener">Directions ↗</a><button class="linkb" data-need="${esc(p.id)}">On our map</button></div></div>`;
-  $("pg-info").innerHTML=`<header class="ph"><p class="eyebrow">Info</p><h1>Around the house</h1></header>
+  $("pg-info").innerHTML=`<header class="ph"><p class="hw">Ka hale</p><p class="eyebrow">Info</p><h1>Around the house</h1>${LEAF}</header>
   <div class="sos"><span>Emergency, including ocean rescue</span><b>911</b></div>
   <div class="ess"><h3>Our house</h3><p>76-6254 Plumeria Rd, Kailua-Kona, HI 96740</p><div class="acts2"><a href="${HOMEURL}" target="_blank" rel="noopener">Directions home ↗</a><button class="linkb" data-need="home">On our map</button></div></div>
   <div class="ahead" id="i-med"><h2>Urgent care and ER</h2><span>roughly nearest first</span></div><div class="essg">${grp("Urgent care").map(card).join("")}${grp("Emergency room").map(card).join("")}</div>
