@@ -711,7 +711,7 @@ function visible(){
   return f.filter(p=>tab==="plan"||area==="all"||p.a===area)}
 function onPDay(p,k){const d=st(p.id).day;return d===k||(!d&&p.c==="event"&&onDate(p,k))}
 function fitPts(L){if(!L.length||!cam){fitArea(true);return}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(p=>{const x=X(p.lon),y=Y(p.lat);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
-  const H0={x:X(HOME.lon),y:Y(HOME.lat)};x0=Math.min(x0,H0.x);x1=Math.max(x1,H0.x);y0=Math.min(y0,H0.y);y1=Math.max(y1,H0.y);
+  [startOf(pday),endOf(pday)].forEach(b=>{const x=X(b.lon),y=Y(b.lat);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
   const cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,40)+70,h=Math.max(y1-y0,40)+70;userCam=true;flyTo({x:cx,y:cy,k:Math.min(islK()*8,kFor([cx-w/2,cy-h/2,cx+w/2,cy+h/2]))})}
 
 /* ---------- map ---------- */
@@ -985,7 +985,7 @@ function drawDyn(){
     return `<g class="lb" data-l="${esc(id)}"><rect x="${L.lx}" y="${L.ly}" width="${L.w}" height="${L.h}" rx="${6*u}" fill="rgba(10,10,10,${on||home?.86:.64})" stroke="${on?"#fff":home?"#ffd27a":"none"}" stroke-width="${1.2*u}"/>
     <text x="${L.lx+padx}" y="${L.ly+lh-2*u}" style="font-size:${f1}px;font-weight:600">${esc(L.t1)}</text><text x="${L.lx+padx}" y="${L.ly+lh*2-2*u}" style="font-size:${f2}px;fill:${c};filter:brightness(1.3)">${esc(L.t2)}</text></g>`};
   let route="",ord={};
-  if(tab==="plan"&&pview==="day"){const st2=onDay(pday);if(st2.length){const seq=[HOME,...st2,HOME];route=`<path class="route" d="${pathD(seq.map(s=>[s.lon,s.lat]))}" stroke="#ffd27a" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;st2.forEach((p,i)=>ord[p.id]=i+1)}}
+  if(tab==="plan"&&pview==="day"){const st2=onDay(pday).filter(p=>!st(p.id).risk);if(st2.length){const seq=[startOf(pday),...st2,endOf(pday)];route=`<path class="route" d="${pathD(seq.map(s=>[s.lon,s.lat]))}" stroke="#ffd27a" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;st2.forEach((p,i)=>ord[p.id]=i+1)}}
   const pin=o=>{const p=o.p,on=p.id===sel,sc=(st(p.id).risk?"#ff7a1a":"")||SCOL[status(p.id)]||(inPlan(p.id)?"#ddd":""),c=colOf(p),r=on?13:11;
     return `<g class="pin${on?" sel":""}" data-id="${esc(p.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-label="${esc(p.n)}"><circle class="hit" r="${20*u}"/><g class="bd" style="--u:${u}">
     <ellipse cx="0" cy="${r+2}" rx="${r*.7}" ry="2.5" fill="rgba(0,0,0,.35)"/>${sc?`<circle r="${r+4}" fill="none" stroke="${sc}" stroke-width="3"/>`:""}
@@ -1152,8 +1152,8 @@ function drawPlanner(){
     const it=onDay(pday),ev=L.filter(p=>onDate(p,pday)&&!it.includes(p)),i=DKEY.indexOf(pday);
     h+=`<div class="nav"><button data-dd="-1" aria-label="Previous day" ${i<=0?"disabled":""}>‹</button><h3>${dLabel(pday)}</h3><button data-dd="1" aria-label="Next day" ${i>=DKEY.length-1?"disabled":""}>›</button></div>`;
     {const S=sunTimes(pday),a=moonAge(pday);h+=`<div class="sun"><span>Sunrise <b>${S.rise}</b></span><span>Sunset <b>${S.set}</b></span><span>${moonSVG(a,16)} ${moonName(a)}</span></div>`}
-    if(it.length){const seq=[HOME,...it,HOME];let dm=0;for(let j=0;j<seq.length-1;j++)dm+=legMin(seq[j],seq[j+1]);h+=`<div class="hint" style="text-align:center">Route on the map: house → ${it.length} stop${it.length>1?"s":""} → house, roughly ${fmtDur(dm)} of driving.</div>`}
-    const w=[dayWarn(it),...it.map(p=>closedWarn(p,pday))].filter(Boolean);
+    {const it2=it.filter(p=>!st(p.id).risk);if(it2.length){const a=startOf(pday),z=endOf(pday),seq=[a,...it2,z];let dm=0;for(let j=0;j<seq.length-1;j++)dm+=legMin(seq[j],seq[j+1]);h+=`<div class="hint" style="text-align:center">Route on the map: ${esc(placeName(a))} → ${it2.length} stop${it2.length>1?"s":""} → ${esc(placeName(z))}, roughly ${fmtDur(dm)} of driving.</div>`}}
+    const w=[NIGHTS[pday]||NIGHTS[addDays(pday,-1)]?"":dayWarn(it.filter(p=>!st(p.id).risk)),...it.map(p=>closedWarn(p,pday))].filter(Boolean);
     w.forEach(x=>h+=`<div class="warn">⚠ ${esc(x)}</div>`);
     if(ev.length)h+=`<div class="hint">On this day: ${ev.map(p=>`<a href="#" data-id="${esc(p.id)}">${esc(p.n)}</a>`).join(", ")}</div>`;
     if(!it.length&&!todosOn(pday).length)h+=`<div class="card"><b>Nothing planned yet.</b><div class="hint">Add something below, or open any place and pick this day.</div></div>`;
@@ -1825,6 +1825,10 @@ function useSug(k){const x=sugOf(k);if(!x||readOnly)return;let n=0;const skip=[]
   x.b.forEach(([t,w,txt,ids])=>ids.forEach((id,i)=>{const p=byId(id);if(!p||id==="hanukkah")return;const s=st(id);if(s.day&&s.day!==k){skip.push(p.s||p.n);return}
     plan[id]=Object.assign({},s,{day:k,time:s.time||(i===0?t:""),status:s.status||"suggested"});save(id);n++}));
   all();toast(n?`Put ${n} stop${n>1?"s":""} on ${dLabel(k)}.`+(skip.length?` Left ${skip.join(", ")} on its other day.`:""):skip.length?`Already scheduled elsewhere: ${skip.join(", ")}.`:"Nothing to schedule.")}
+/* where we sleep: nights away from the Kona house shape each day's route */
+const NIGHTS={"2026-12-11":{lat:19.7262,lon:-155.0679,n:"the Grand Naniloa"},"2026-12-12":{lat:19.4295,lon:-155.238,n:"Volcano"}};
+const startOf=k=>NIGHTS[addDays(k,-1)]||HOME,endOf=k=>NIGHTS[k]||HOME;
+const placeName=b=>b===HOME?"house":b.n;
 
 function local(){DB=null;loadLocal();loadLocal2();setStatus("Shared saving is not connected, so changes save on this device only.");all()}
 wxDay=wxDays()[0]||"";
