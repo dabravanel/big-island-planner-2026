@@ -472,6 +472,13 @@ input[type=checkbox]{accent-color:var(--lagoon)}
 #areas .chip.dim{opacity:.55}
 #areas .chip .pdn{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
 #areas .chip[aria-pressed=true] .pdn{background:#fff;color:var(--accent)}
+/* at risk */
+.badge.s-risk{background:#ff7a1a;color:#fff}
+.wi.ev.risk,.ev.risk{background:repeating-linear-gradient(135deg,#ffe2c9 0 6px,#ffd2ad 6px 12px)!important;color:#7a3300!important;border-color:#ff7a1a!important;text-decoration:line-through;text-decoration-color:rgba(122,51,0,.45)}
+@media(prefers-color-scheme:dark){.wi.ev.risk,.ev.risk{background:repeating-linear-gradient(135deg,#5a2a08 0 6px,#4a2206 6px 12px)!important;color:#ffd2ad!important}}
+.riskb{margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#ff7a1a 14%,var(--card));border-left:4px solid #ff7a1a;font-size:14px;line-height:1.4}
+.riskb b{color:#c2510a}
+.riskb div{margin-top:8px;display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -979,7 +986,7 @@ function drawDyn(){
     <text x="${L.lx+padx}" y="${L.ly+lh-2*u}" style="font-size:${f1}px;font-weight:600">${esc(L.t1)}</text><text x="${L.lx+padx}" y="${L.ly+lh*2-2*u}" style="font-size:${f2}px;fill:${c};filter:brightness(1.3)">${esc(L.t2)}</text></g>`};
   let route="",ord={};
   if(tab==="plan"&&pview==="day"){const st2=onDay(pday);if(st2.length){const seq=[HOME,...st2,HOME];route=`<path class="route" d="${pathD(seq.map(s=>[s.lon,s.lat]))}" stroke="#ffd27a" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;st2.forEach((p,i)=>ord[p.id]=i+1)}}
-  const pin=o=>{const p=o.p,on=p.id===sel,sc=SCOL[status(p.id)]||(inPlan(p.id)?"#ddd":""),c=colOf(p),r=on?13:11;
+  const pin=o=>{const p=o.p,on=p.id===sel,sc=(st(p.id).risk?"#ff7a1a":"")||SCOL[status(p.id)]||(inPlan(p.id)?"#ddd":""),c=colOf(p),r=on?13:11;
     return `<g class="pin${on?" sel":""}" data-id="${esc(p.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-label="${esc(p.n)}"><circle class="hit" r="${20*u}"/><g class="bd" style="--u:${u}">
     <ellipse cx="0" cy="${r+2}" rx="${r*.7}" ry="2.5" fill="rgba(0,0,0,.35)"/>${sc?`<circle r="${r+4}" fill="none" stroke="${sc}" stroke-width="3"/>`:""}
     <circle r="${r}" fill="${c}" stroke="${on?"#fff":"rgba(0,0,0,.35)"}" stroke-width="${on?2.5:1}" ${p.mine?'stroke-dasharray="3 2"':""}/><use href="#i-${iconOf(p)}" x="-8" y="-8" width="16" height="16" style="color:${c}"/>
@@ -1029,7 +1036,7 @@ const CHECK=[["offline","Download the Big Island in Google Maps (offline)"],["pa
 let checks={};
 /* ---------- lists ---------- */
 const listEl=document.getElementById("list");
-function badges(id){const s=status(id),p=byId(id),R=rating(id);let h="";if(p&&p.mine)h+=`<span class="badge s-mine">Added</span>`;if(s)h+=`<span class="badge s-${s}">${STATUS[s]}</span>`;if(R.n)h+=`<span class="badge" style="background:var(--soft)">Group ${R.avg.toFixed(1)}/5</span>`;return h}
+function badges(id){const s=status(id),p=byId(id),R=rating(id);let h="";if(st(id).risk)h+=`<span class="badge s-risk" title="${esc(st(id).risk)}">At risk</span>`;if(p&&p.mine)h+=`<span class="badge s-mine">Added</span>`;if(s)h+=`<span class="badge s-${s}">${STATUS[s]}</span>`;if(R.n)h+=`<span class="badge" style="background:var(--soft)">Group ${R.avg.toFixed(1)}/5</span>`;return h}
 function meta(p){const a=[];if(p.r)a.push(`<span class="rt">★ ${p.r.toFixed(1)}</span>${p.rn?" ("+kfmt(p.rn)+")":""}`);if(p.m)a.push("in "+p.m+" guide"+(p.m>1?"s":""));if(p.rd)a.push(p.rd+" riders on Komoot");a.push("≈"+fmtDur(driveMin(p)));return a.join(" · ")}
 const ibadge=(k,c)=>`<span class="ib" style="background:${c}"><svg viewBox="-12 -12 24 24" width="17" height="17" style="color:${c}" aria-hidden="true"><use href="#i-${k}" x="-12" y="-12" width="24" height="24"/></svg></span>`;
 function row(p){
@@ -1112,7 +1119,7 @@ function closedWarn(p,k){if(!k)return "";const w=wday(k);if(p.shut&&p.shut.inclu
 const onDay=k=>ALL().filter(p=>st(p.id).day===k).sort((a,b)=>(st(a.id).time||"99").localeCompare(st(b.id).time||"99"));
 function starsHTML(id){const R=rating(id);let h=`<div class="stars" role="group" aria-label="Your rating">`;for(let i=1;i<=5;i++)h+=`<button data-vote="${esc(id)}" data-v="${i}" class="${R.mine>=i?"on":""}" aria-label="Rate ${i} of 5" ${!myId||readOnly?"disabled":""}>★</button>`;
   h+=`<small>${R.n?"Group "+R.avg.toFixed(1)+" from "+R.n+" vote"+(R.n>1?"s":""):"No votes yet"}${R.mine?" · you "+R.mine:""}</small></div>`;return h}
-function evClass(id){return status(id)||"none"}
+function evClass(id){return (status(id)||"none")+(st(id).risk?" risk":"")}
 function drawPlanner(){
   const L=ALL(),ids=L.filter(p=>inPlan(p.id));
   let tot=0,unk=0;ids.forEach(p=>{const c=cost(p);if(c==null)unk++;else tot+=c});
@@ -1211,6 +1218,7 @@ function drawSheet(){
    <div><label class="l">Status</label><div class="stat" role="group">${["none","suggested","booked","paid"].map(k=>`<button class="${k}" data-st="${k}" aria-pressed="${(s.status||"none")===k}" ${readOnly?"disabled":""}>${k==="none"?"—":STATUS[k]}</button>`).join("")}</div></div>
    <div class="two"><div><label class="l" for="day">Day</label><select id="day" ${readOnly?"disabled":""}><option value="">Not scheduled</option>${DKEY.map(k=>`<option value="${k}"${s.day===k?" selected":""}>${dLabel(k)}</option>`).join("")}</select></div>
    <div><label class="l" for="time">Time</label><input type="time" id="time" value="${esc(s.time||"")}" ${readOnly?"disabled":""}></div></div>
+   ${s.risk?`<div class="riskb"><b>At risk.</b> ${esc(s.risk)}<div><button class="btn sm" data-riskkeep="${esc(p.id)}">Keep it</button> <button class="btn sm" data-riskdrop="${esc(p.id)}">Drop it</button></div></div>`:""}
    ${!s.day&&fixDay(p)?`<div class="hint fixd">${p.best?"Best day":"Its date"}: <b>${esc(dLabel(fixDay(p)))}${p.tm?", "+fmtT(p.tm):""}</b>. <button class="linkb" data-useday="${esc(p.id)}">Put it on that day</button></div>`:""}
    ${warn.filter(Boolean).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")}
    ${p.c==="event"&&p.id!=="nye"?"":wantHTML(sel)}
@@ -1350,7 +1358,7 @@ function setStatus(t,live){statusEl.className="status"+(live?" live":"");statusE
 function clean(o){o=o||{};const d=typeof o.day==="string"&&DKEY.includes(o.day)?o.day:"";
   let s=["suggested","booked","paid"].includes(o.status)?o.status:(o.booked===true?"booked":o.star===true?"suggested":"");
   const t=typeof o.time==="string"&&/^\d{2}:\d{2}$/.test(o.time)?o.time:"";
-  return {status:s,day:d,time:t,note:typeof o.note==="string"?o.note.slice(0,200):""}}
+  return {status:s,day:d,time:t,note:typeof o.note==="string"?o.note.slice(0,200):"",risk:typeof o.risk==="string"?o.risk.slice(0,160):""}}
 function cleanC(o){o=o||{};const lat=+o.lat,lon=+o.lon;if(typeof o.n!=="string"||!o.n.trim()||!okLL(lat,lon))return null;
   return {n:o.n.slice(0,60),c:CATS[o.c]&&o.c!=="plan"&&o.c!=="weather"&&o.c!=="need"?o.c:"sight",lat,lon,pp:+o.pp>0&&+o.pp<=5000?+o.pp:null,note:typeof o.note==="string"?o.note.slice(0,200):"",by:typeof o.by==="string"?o.by:null}}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem("bi-plan")||"{}");plan={};for(const k in o)plan[k]=clean(o[k]);
@@ -1698,6 +1706,8 @@ document.addEventListener("click",async e=>{const T=e.target;let b;
   if((b=T.closest("[data-join]"))){const id=b.dataset.jid,u=b.dataset.join;if(await ensureMe()){autoDay(id);const w=Object.assign({},myW(),{[id]:{m:"pair",p:u}});wants=Object.assign({},wants,{[myId]:w});all();saveDoc("wants",myId,{w})}return}
   if((b=T.closest("[data-pick1]"))){const id=b.dataset.pick1,g=clashOf(id);if(g&&await ensureMe()){const w=Object.assign({},myW());g.L.forEach(p=>{if(p.id===id)w[p.id]={m:"all",p:""};else w[p.id]={m:"no",p:""}});autoDay(id);wants=Object.assign({},wants,{[myId]:w});all();saveDoc("wants",myId,{w})}return}
   if((b=T.closest("[data-useday]"))){autoDay(b.dataset.useday,true);all();return}
+  if((b=T.closest("[data-riskkeep]"))){const id=b.dataset.riskkeep;if(readOnly)return;plan[id]=Object.assign({},st(id),{risk:""});save(id);all();toast("Kept. No longer marked at risk.");return}
+  if((b=T.closest("[data-riskdrop]"))){const id=b.dataset.riskdrop;if(readOnly)return;plan[id]=Object.assign({},st(id),{risk:"",day:"",time:"",status:""});save(id);all();toast("Dropped from the plan.");return}
   if((b=T.closest("[data-pt]"))){planTab=b.dataset.pt;drawPlan();return}
   if((b=T.closest("[data-usesug]"))){useSug(b.dataset.usesug);return}
   if((b=T.closest("[data-who]"))){whoF=b.dataset.who;drawPlan();return}
@@ -1762,19 +1772,19 @@ const SUG=[
  {d:"2026-12-07",a:"volcano",t:"Short hike, then the lava glow",b:[["10:30","DHN","While Ariela works: Ala Mauka Makai trail at Kaloko-Honokōhau, about an hour round trip to a turtle beach.",["at_alamauka"]],["12:00","DHN","Plate lunch at Broke Da Mouth Grindz, or eat at the house.",["brokeda"]],["15:30","DAHN","Check USGS: go only if lava is fountaining or about to.",["kilauea"]],["16:05","DAHN","Leave when Ariela logs off: about 2½ hours over Saddle Road.",[]],["19:00","DAHN","Lava glow from the rim overlooks, then drive home (back around 11pm).",["kilauea"]]],
   n:"No overnight on the volcano side: it's a long round trip, so pack dinner for the car and warm layers for the rim."},
  {d:"2026-12-08",a:"nkona",t:"Puʻu Waʻawaʻa, early dinner, a night out",b:[["10:30","DHN","Puʻu Waʻawaʻa Cinder Cone Trail while Ariela works: 6.6 mi, about 4–4½ hours, no shade. Sign in at the check station; 2 litres of water each.",["at_puuwaa"]],["16:45","DAHN","Early dinner at Kona Brewing.",["konabrew"]],["19:00","DAHN","Evening activity: pick one (see the note).",[]]],
-  n:"Tuesday-night options are mostly lūʻau, which are dinner and show in one: Island Breeze (King Kamehameha hotel, show 7pm) or Voyagers of the Pacific (Royal Kona, 5pm), both 10 minutes away. Pick one and skip the separate dinner."},
+  n:"The farewell lūʻau is now Mon Dec 14, so keep Tuesday night light: an early dinner and a sunset walk on Aliʻi Drive, or tell us what else you're in the mood for."},
  {d:"2026-12-09",a:"hilo",t:"Hilo side (to redo)",b:[["10:15","DHN","Hilo Farmers Market's big Wednesday.",["hilofmday"]],["11:30","DHN","Rainbow Falls, then ʻImiloa (closed Mondays, so today).",["rainbow","imiloa"]],["14:00","DHN","Helicopter from Hilo, if you keep it (moved from Dec 7).",["heli"]],["16:30","DAHN","Collect Ariela and drive back down: Moon and Turtle dinner (book ahead).",["moonturtle"]],["20:00","DAHN","Last glow night.",["kilauea"]]],
   n:"Next to redo: this assumed staying on the volcano side, and you're now driving home Monday."},
  {d:"2026-12-10",a:"kau",t:"Kahuku (to redo)",b:[["10:15","DHN","Kahuku Unit: free, quiet ranchland trails, 45 minutes south. It's only open Thursday to Sunday.",["kahukuunit"]],["13:30","DHN","Back to Volcano for Ariela.",[]],["16:05","DAHN","Home via Kaʻū: Punaluʻu black-sand beach and its turtles at golden hour.",["punaluu"]],["19:30","DAHN","Home around 7:30pm.",[]]],
   n:"Next to redo: this assumed staying on the volcano side."},
- {d:"2026-12-11",a:"maunakea",t:"Coffee, then the summit",b:[["10:15","DAHN","Kona Coffee Living History Farm (Tuesdays and Fridays only).",["livinghistory"]],["12:00","DAHN","Lunch in Kona.",[]],["14:30","DAHN","Maunakea Summit & Stars pickup; back around 10pm.",["mksummit"]]],
-  n:"First day all four are free from 10am. The tour is 13+ and needs no scuba in the 24 hours before."},
- {d:"2026-12-12",a:"skona",t:"Bay by boat, parade by night",b:[["07:30","DAHN","Kealakekua Bay by boat: Fair Wind's morning cruise or the Sea Quest raft, both from Keauhou.",["fairwind","seaquest"]],["13:00","DAHN","Slow afternoon at the house.",[]],["17:30","DAHN","Kailua Village Christmas Parade on Aliʻi Drive.",["konaparade"]]],
-  n:"Weekend mornings are the only time the whole group can take a morning boat."},
- {d:"2026-12-13",a:"waimea",t:"North Kohala, then Kōkua Kailua",b:[["07:30","DAHN","Pololū Valley trail before the lot fills. Look, don't swim.",["at_pololu"]],["10:30","DAHN","Hāwī for lunch, and the Kohala Zipline if you want it.",["kohalazip","kapaau"]],["15:30","DAHN","Back for Kōkua Kailua: concert around 4, lighted boat parade around 6.",["kokua"]]],
-  n:"About 3 hours of driving in all; the stroll is 10 minutes from the house."},
- {d:"2026-12-14",a:"kohala",t:"Beach day, farewell lūʻau",b:[["10:15","DHN","Hāpuna, then Kaunaʻoa next door.",["hapuna","kaunaoa"]],["15:30","DAHN","Pack; bags go in the car.",[]],["17:30","DAHN","Farewell lūʻau: Feast & Fire at Outrigger Kona (Mondays and Thursdays).",["feastfire"]],["20:45","DAHN","KOA for Hagen and Nicole's 10pm flight.",[]]],
-  n:"Tight but workable: the lūʻau ends around 8:30 and the airport is 35 minutes away."},
+ {d:"2026-12-11",a:"hamakua",to:"v",t:"Kona → Waipiʻo → Hilo",b:[["11:00","DAHN","Hagen and Nicole wrap up; pack an overnight bag and grab lunch.",[]],["12:30","DAHN","Leave via Waimea (about 2 hours); get gas on the way.",[]],["14:45","DAHN","Check in at the Waipiʻo Valley Shuttle HQ near Honokaʻa for the 3pm valley-floor tour (about 2 hours).",["waipiotour"]],["17:00","DAHN","Waipiʻo lookout in the last light.",["waipio"]],["17:15","DAHN","Hāmākua coast to Hilo (about an hour, mostly after the ~5:45 sunset).",[]],["18:30","DAHN","Check in at the Grand Naniloa, dinner downtown.",[]]],
+  n:"Night 1 of 2 on the east side. Book the 3pm shuttle and the Grand Naniloa."},
+ {d:"2026-12-12",a:"volcano",from:"v",to:"v",t:"Hilo → Volcano",b:[["07:30","DAHN","Hilo Farmers Market's big Saturday: breakfast there, bring cash.",["hilofm"]],["09:00","DAHN","Rainbow Falls, 5 minutes away.",["rainbow"]],["09:45","DAHN","Optional: ʻAkaka Falls, 25 minutes north (1½ hours round trip).",["akaka"]],["11:30","DAHN","Fill up in Hilo, then drive to Volcano (about 45 min).",[]],["13:00","DAHN","Kīlauea Visitor Center: eruption status and closures.",["havo"]],["13:30","DAHN","Chain of Craters Road to the Hōlei Sea Arch (Pauahi, Mauna Ulu, Kealakomo).",[]],["16:45","DAHN","Steam Vents and Sulphur Banks around sunset.",["at_sulphur"]],["17:45","DAHN","Check in, early dinner: village kitchens close early.",[]],["19:30","DAHN","Crater glow from Uēkahuna or Keanakākoʻi. Warm layers.",[]]],
+  n:"Night 2 in Volcano; book a room now. If fountaining starts, drop everything and head to Uēkahuna."},
+ {d:"2026-12-13",a:"kau",from:"v",t:"Volcano → Kaʻū → Kona",b:[["07:00","DAHN","Kīlauea Iki before the lot fills (2–3 hours).",["at_kiki"]],["09:45","DAHN","Nāhuku lava tube next door.",["at_nahuku"]],["10:30","DAHN","Devastation Trail (20 min), then check out.",["at_devast"]],["12:30","DAHN","Punaluʻu black-sand beach turtles, then lunch at Punaluʻu Bake Shop in Nāʻālehu.",["punaluu","punaluubake"]],["14:00","DAHN","Kahuku Unit (free, open Sundays), instead of South Point.",["kahukuunit"]],["15:00","DAHN","Drive home (about 1¾ hours); back around 4:45.",[]],["17:00","DAHN","Catch the end of Kōkua Kailua and the boat parade (~6pm).",["kokua"]]],
+  n:"Skip Kahuku to get back for more of Kōkua Kailua."},
+ {d:"2026-12-14",a:"skona",t:"Easy Monday, farewell lūʻau",b:[["10:00","DHN","Nothing planned: an easy day around the house and pool while Ariela works.",[]],["15:30","DAHN","Pack; bags go in the car.",[]],["17:30","DAHN","Farewell lūʻau: Feast & Fire at Outrigger Kona (Mondays and Thursdays).",["feastfire"]],["20:45","DAHN","KOA for Hagen and Nicole's 10pm flight.",[]]],
+  n:"The lūʻau ends around 8:30; the airport is about 35 minutes away."},
  {d:"2026-12-15",a:"kona",t:"Workday",b:[["10:30","D","Ocean Rider seahorse farm by the airport.",["oceanrider"]],["16:45","DA","Sunset at Magic Sands. Watch, don't swim.",["magic"]]],n:"Body Glove's whale season opens today. Save the cruise for the last week."},
  {d:"2026-12-16",a:"kona",t:"Workday",b:[["10:30","D","Huliheʻe Palace (Wednesday to Saturday), then poke at Da Poke Shack.",["hulihee","dapoke"]],["17:00","DA","Dinner in Kona town.",[]]]},
  {d:"2026-12-17",a:"nkona",t:"Workday",b:[["10:30","D","Kua Bay swim if the shore break is calm.",["kua"]],["17:00","DA","Date night in Kona.",[]]]},
