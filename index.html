@@ -469,6 +469,9 @@ input[type=checkbox]{accent-color:var(--lagoon)}
 .snote{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--lei) 14%,var(--card));border-left:3px solid var(--lei);font-size:13.5px;line-height:1.4}
 .sfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px}
 .sugc{border-left:4px solid var(--lagoon)!important}
+#areas .chip.dim{opacity:.55}
+#areas .chip .pdn{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+#areas .chip[aria-pressed=true] .pdn{background:#fff;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -696,9 +699,13 @@ function visible(){
   const L=ALL();let f;
   if(!tab)return area==="all"?[]:L.filter(p=>p.a===area&&passR(p));
   if(tab==="weather")return L.filter(p=>p.c==="beach");
-  if(tab==="plan")f=pview==="day"?L.filter(p=>st(p.id).day===pday):L.filter(p=>inPlan(p.id));
+  if(tab==="plan")f=pview==="day"?L.filter(p=>onPDay(p,pday)):L.filter(p=>inPlan(p.id));
   else f=L.filter(p=>inTab(p)&&passR(p));
-  return f.filter(p=>area==="all"||p.a===area)}
+  return f.filter(p=>tab==="plan"||area==="all"||p.a===area)}
+function onPDay(p,k){const d=st(p.id).day;return d===k||(!d&&p.c==="event"&&onDate(p,k))}
+function fitPts(L){if(!L.length||!cam){fitArea(true);return}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(p=>{const x=X(p.lon),y=Y(p.lat);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const H0={x:X(HOME.lon),y:Y(HOME.lat)};x0=Math.min(x0,H0.x);x1=Math.max(x1,H0.x);y0=Math.min(y0,H0.y);y1=Math.max(y1,H0.y);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,40)+70,h=Math.max(y1-y0,40)+70;userCam=true;flyTo({x:cx,y:cy,k:Math.min(islK()*8,kFor([cx-w/2,cy-h/2,cx+w/2,cy+h/2]))})}
 
 /* ---------- map ---------- */
 const $=id=>document.getElementById(id);
@@ -1251,14 +1258,15 @@ function all(){if(editing()){heldRender=true;return}if(pgv==="map"){drawTabs();d
 /* ---------- tabs and events ---------- */
 const MAG=`<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 L14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 function drawTabs(){
-  const T=$("tabs"),A=$("areas"),s1=T.scrollLeft,s2=A.scrollLeft,mode=q?"q":tab==="weather"?"wx":"a",same=A.dataset.mode===mode;
+  const T=$("tabs"),A=$("areas"),s1=T.scrollLeft,s2=A.scrollLeft,mode=q?"q":tab==="weather"?"wx":tab==="plan"?"pl":"a",same=A.dataset.mode===mode;
   T.innerHTML=Object.keys(CATS).filter(k=>k!=="need").map(k=>`<button class="tab" data-t="${k}" aria-pressed="${!q&&tab===k}"><i style="background:${CATS[k].c}"></i>${esc(k==="plan"?"Calendar":CATS[k].n)}${k==="plan"?" ("+ALL().filter(p=>inPlan(p.id)).length+")":""}</button>`).join("");
-  A.dataset.mode=mode;
+  A.dataset.mode=mode;const isPl=!q&&tab==="plan";
   const rate=tab?!["plan","event","bike","weather"].includes(tab):area!=="all";
   A.innerHTML=`<button class="chip find" data-find="1" aria-label="Search everything">${MAG}Search</button>`+(q?`<button class="chip" data-clearq="1" aria-pressed="true">✕ “${esc(q)}”</button>`
+   :isPl?`<button class="chip" data-pd="" aria-pressed="${pview!=="day"}">All days</button>`+DKEY.map(k=>{const n=ALL().filter(p=>onPDay(p,k)).length;return `<button class="chip${n?"":" dim"}" data-pd="${k}" aria-pressed="${pview==="day"&&pday===k}">${dLabel(k)}${n?` <b class="pdn">${n}</b>`:""}</button>`}).join("")
    :tab==="weather"?`<button class="chip" data-wx="" aria-pressed="${!wxDay}">Typical Dec</button>`+wxDays().map(d=>`<button class="chip" data-wx="${d}" aria-pressed="${wxDay===d}">${dLabel(d)}</button>`).join("")
    :(rate?`<button class="chip rate" data-cycle="1" aria-label="Minimum online rating, tap to change">${minR?"★ "+minR+"+":"★ Any rating"}</button>`:"")+`<button class="chip" data-a="all" aria-pressed="${area==="all"}">Whole island</button>`+AO.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${area===a}">${esc(AREAS[a].n)}</button>`).join(""));
-  T.scrollLeft=s1;A.scrollLeft=same?s2:0}
+  T.scrollLeft=s1;A.scrollLeft=same?s2:0;if(isPl&&pview==="day"&&!same){const c=A.querySelector("[data-pd][aria-pressed=true]");if(c)A.scrollLeft=c.offsetLeft-A.clientWidth/2+c.offsetWidth/2}}
 function setQ(v){q=v.trim();if($("q").value.trim()!==q)$("q").value=q;sel=null;drawTabs();drawMap();drawList();drawSheet();clearTimeout(setQ.t);
   if(q)setQ.t=setTimeout(()=>{const L=visible();if(!L.length||!cam)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(p=>{const x=X(p.lon),y=Y(p.lat);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
     const cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,40)+60,h=Math.max(y1-y0,40)+60;userCam=true;flyTo({x:cx,y:cy,k:Math.min(islK()*8,kFor([cx-w/2,cy-h/2,cx+w/2,cy+h/2]))})},500);
@@ -1269,6 +1277,7 @@ $("areas").addEventListener("click",e=>{
   if(e.target.closest("[data-find]")){const i=$("q");if(lay==="map")setLay("both");i.focus({preventScroll:true});i.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});return}
   if(e.target.closest("[data-clearq]")){setQ("");return}
   const w=e.target.closest("button[data-wx]");if(w){wxDay=w.dataset.wx;all();return}
+  const pd=e.target.closest("button[data-pd]");if(pd){const k=pd.dataset.pd;sel=null;if(k){pday=k;pview="day"}else pview="month";all();fitPts(visible());return}
   const c=e.target.closest("[data-cycle]");if(c){const o=[0,4,4.3,4.5,4.7];minR=o[(o.indexOf(minR)+1)%o.length];all();return}
   const b=e.target.closest("button[data-a]");if(!b)return;area=b.dataset.a;sel=null;all();fitArea(true)});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-minr]");if(b){minR=+b.dataset.minr;all()}});
