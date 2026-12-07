@@ -573,7 +573,9 @@ input[type=checkbox]{accent-color:var(--lagoon)}
   function canon(v) { if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]"; if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}"; return JSON.stringify(v); }
   function emit(force) {
     var s = canon(data); if (!force && s === last) return; last = s;
+    window.__syncRender = true;
     subs.forEach(function (x) { try { x.cb(x.id == null ? snapCol(x.c) : snapDoc(x.c, x.id)); } catch (e) {} });
+    window.__syncRender = false;
   }
   function pull() {
     return fetch(API, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("db " + r.status); return r.json(); })
@@ -1268,7 +1270,7 @@ document.addEventListener("focusout",()=>{if(heldRender)setTimeout(()=>{if(heldR
 function scrollKey(el){let k="",n=el;while(n&&n!==document.body){if(n.id){k="#"+n.id+k;break}const p=n.parentElement;if(!p)break;k=">"+n.tagName+":"+Array.prototype.indexOf.call(p.children,n)+k;n=p}return k}
 function grabScroll(){const out=[];document.querySelectorAll(".page *, #sheet, #sheet *, #list, #list *").forEach(el=>{if(el.namespaceURI!=="http://www.w3.org/1999/xhtml")return;if(el.scrollTop||el.scrollLeft)out.push([scrollKey(el),el.scrollTop,el.scrollLeft])});return out}
 function putScroll(S){S.forEach(([k,t,l])=>{let el=null;try{if(k.startsWith("#")){const m=k.match(/^#([^>]+)(.*)$/);el=document.getElementById(m[1]);for(const part of m[2].split(">").filter(Boolean)){if(!el)break;const i=+part.split(":")[1];el=el.children[i]}}}catch(e){el=null}if(el){if(t)el.scrollTop=t;if(l)el.scrollLeft=l}})}
-function all(){if(editing()){heldRender=true;return}const s0=sel,v0=pgv,_S=grabScroll().filter(x=>(sel===s0)&&!(x[0].startsWith("#sheet")&&false));all0();putScroll(_S.filter(x=>!(x[0].startsWith("#sheet")&&sel!==s0)&&pgv===v0))}
+function all(){const _ev=window.event;if(editing()&&(window.__syncRender||(_ev&&(_ev.type==="change"||_ev.type==="input")&&_ev.target===document.activeElement))){heldRender=true;return}const s0=sel,v0=pgv,_S=grabScroll().filter(x=>(sel===s0)&&!(x[0].startsWith("#sheet")&&false));all0();putScroll(_S.filter(x=>!(x[0].startsWith("#sheet")&&sel!==s0)&&pgv===v0))}
 function all0(){if(pgv==="map"){drawTabs();drawMap();drawList()}else drawPage();drawNav();drawSheet()}
 
 /* ---------- tabs and events ---------- */
